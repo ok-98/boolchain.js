@@ -1,6 +1,6 @@
 {
   "name": "boolchain",
-  "version": "0.5.1",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
