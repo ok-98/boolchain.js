@@ -1,29 +1,51 @@
 import type { ArrayWithAtLeast2 } from 'only-types';
-import { BoolchainAsyncType, BoolchainType } from '../types/index.js';
-import { and, andAsync } from './and.js';
-import { not, notAsync } from './not.js';
-import { or, orAsync } from './or.js';
+import type {
+  BoolchainAsyncInput,
+  BoolchainAsyncType,
+  BoolchainType,
+} from '../types/index.ts';
+import { evaluate } from './utils.ts';
 
 /**
- * Performs an exclusive OR (XOR) operation on the provided functions.
- * Returns a new function that returns true if an odd number of the provided functions return true,
- * and false otherwise.
+ * Combines predicates or boolean values into a predicate that returns true
+ * if an odd number of inputs are truthy (exclusive OR). With two inputs that
+ * means exactly one; in general it equals `a ^ b ^ c ...`, so nesting
+ * `xor(a, xor(b, c))` gives the same result as `xor(a, b, c)`.
+ * Every input is evaluated exactly once.
  *
- * @template T - The type of the functions.
- * @param {...ArrayWithAtLeast2<T | unknown>} funcs - The functions to perform the XOR operation on.
- * @returns {T} - A new function that performs the XOR operation.
+ * @template A - The parameter types of the predicates.
+ * @param inputs - At least two predicates or boolean values.
+ * @returns A predicate with the same parameters as the inputs.
  */
-export const xor = <T extends BoolchainType<T>>(
-  ...funcs: ArrayWithAtLeast2<T | unknown>
-): T => and(not(and(...funcs)), or(...funcs)) as T;
+export const xor =
+  <A extends unknown[]>(
+    ...inputs: ArrayWithAtLeast2<BoolchainType<A> | boolean>
+  ): BoolchainType<A> =>
+  (...args) =>
+    inputs.reduce<boolean>(
+      (odd, input) => (evaluate(input, args) ? !odd : odd),
+      false,
+    );
 
 /**
- * Performs an exclusive OR (XOR) operation on the results of multiple asynchronous functions.
+ * Combines sync or async predicates or boolean values into an async predicate
+ * that resolves to true if an odd number of inputs are truthy (exclusive OR).
+ * Awaits inputs in order; every input is evaluated exactly once.
  *
- * @template T - The type of the asynchronous function.
- * @param funcs - An array of asynchronous functions.
- * @returns A new asynchronous function that performs the XOR operation on the results of the input functions.
+ * @template A - The parameter types of the predicates.
+ * @param inputs - At least two predicates or boolean values.
+ * @returns An async predicate with the same parameters as the inputs.
  */
-export const xorAsync = <T extends BoolchainAsyncType<T>>(
-  ...funcs: ArrayWithAtLeast2<T | unknown>
-): T => andAsync(notAsync(andAsync(...funcs)), orAsync(...funcs)) as T;
+export const xorAsync =
+  <A extends unknown[]>(
+    ...inputs: ArrayWithAtLeast2<BoolchainAsyncInput<A>>
+  ): BoolchainAsyncType<A> =>
+  async (...args) => {
+    let odd = false;
+    for (const input of inputs) {
+      if (await evaluate(input, args)) {
+        odd = !odd;
+      }
+    }
+    return odd;
+  };

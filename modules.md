@@ -8,80 +8,303 @@
 
 - [default](boolchain/namespaces/default.md)
 
+## Type Aliases
+
+### BoolchainAsyncInput
+
+> **BoolchainAsyncInput**\<`A`\> = ((...`args`) => `boolean` \| `Promise`\<`boolean`\>) \| `boolean`
+
+Defined in: [types/index.ts:29](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L29)
+
+An input of the async operators: a sync or async predicate, or a plain boolean.
+
+#### Type Parameters
+
+##### A
+
+`A` *extends* `unknown`[] = `any`[]
+
+The parameter types of the predicate.
+
+***
+
+### BoolchainAsyncType
+
+> **BoolchainAsyncType**\<`A`\> = (...`args`) => `Promise`\<`boolean`\>
+
+Defined in: [types/index.ts:20](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L20)
+
+An async predicate: a function with parameters `A` that returns a `Promise<boolean>`.
+The async operators return one.
+
+#### Type Parameters
+
+##### A
+
+`A` *extends* `unknown`[] = `any`[]
+
+The parameter types of the predicate.
+
+#### Parameters
+
+##### args
+
+...`A`
+
+#### Returns
+
+`Promise`\<`boolean`\>
+
+***
+
+### BoolchainType
+
+> **BoolchainType**\<`A`\> = (...`args`) => `boolean`
+
+Defined in: [types/index.ts:10](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L10)
+
+A predicate: a function with parameters `A` that returns a boolean.
+The sync operators take predicates (or plain booleans) and return one.
+
+#### Type Parameters
+
+##### A
+
+`A` *extends* `unknown`[] = `any`[]
+
+The parameter types of the predicate.
+
+#### Parameters
+
+##### args
+
+...`A`
+
+#### Returns
+
+`boolean`
+
+***
+
+### ChainOfBool
+
+> **ChainOfBool** = `object`
+
+Defined in: [types/index.ts:41](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L41)
+
+Represents a chain of boolean values with various operations.
+Every operation returns a new chain; the chain it is called on never changes.
+
+#### Properties
+
+##### and
+
+> **and**: (`value`) => [`ChainOfBool`](#chainofbool)
+
+Defined in: [types/index.ts:48](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L48)
+
+Performs a logical AND operation with the specified value.
+On an empty chain, the value alone decides the result.
+
+###### Parameters
+
+###### value
+
+[`ChainOfBoolInputValue`](#chainofboolinputvalue)
+
+The value to perform the AND operation with. A function is not called if the chain is already false.
+
+###### Returns
+
+[`ChainOfBool`](#chainofbool)
+
+A new ChainOfBool instance.
+
+##### filter
+
+> **filter**: (`predicate`) => `OptionalValue`\<`boolean`\>
+
+Defined in: [types/index.ts:75](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L75)
+
+Filters the boolean value of the chain using the specified predicate.
+
+###### Parameters
+
+###### predicate
+
+(`value`) => `boolean`
+
+The predicate function to filter the value.
+
+###### Returns
+
+`OptionalValue`\<`boolean`\>
+
+The filtered boolean value as an optional value.
+
+##### get
+
+> **get**: () => `boolean`
+
+Defined in: [types/index.ts:62](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L62)
+
+Gets the final boolean value of the chain.
+
+###### Returns
+
+`boolean`
+
+The boolean value, or `false` for an empty chain.
+
+##### getOptional
+
+> **getOptional**: () => `OptionalValue`\<`boolean`\>
+
+Defined in: [types/index.ts:68](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L68)
+
+Gets the final boolean value of the chain as an optional value.
+
+###### Returns
+
+`OptionalValue`\<`boolean`\>
+
+The optional boolean value, empty for an empty chain.
+
+##### map
+
+> **map**: \<`T`\>(`mapper`) => `TOrUndefined`\<`T`\>
+
+Defined in: [types/index.ts:82](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L82)
+
+Maps the boolean value of the chain to a new value using the specified mapper function.
+
+###### Type Parameters
+
+###### T
+
+`T`
+
+###### Parameters
+
+###### mapper
+
+(`value`) => `T`
+
+The mapper function to transform the value.
+
+###### Returns
+
+`TOrUndefined`\<`T`\>
+
+The transformed value, or `undefined` for an empty chain.
+
+##### or
+
+> **or**: (`value`) => [`ChainOfBool`](#chainofbool)
+
+Defined in: [types/index.ts:56](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L56)
+
+Performs a logical OR operation with the specified value.
+On an empty chain, the value alone decides the result.
+
+###### Parameters
+
+###### value
+
+[`ChainOfBoolInputValue`](#chainofboolinputvalue)
+
+The value to perform the OR operation with. A function is not called if the chain is already true.
+
+###### Returns
+
+[`ChainOfBool`](#chainofbool)
+
+A new ChainOfBool instance.
+
+***
+
+### ChainOfBoolInputValue
+
+> **ChainOfBoolInputValue** = `boolean` \| (() => `boolean`)
+
+Defined in: [types/index.ts:35](https://github.com/ok-98/boolchain.js/blob/main/lib/types/index.ts#L35)
+
+Represents a value that can be either a boolean or a function that returns a boolean.
+
 ## Functions
 
 ### and()
 
-> **and**\<`T`\>(...`funcs`): `T`
+> **and**\<`A`\>(...`inputs`): [`BoolchainType`](#boolchaintype)\<`A`\>
 
-Defined in: [and.ts:13](https://github.com/ok-98/boolchain.js/blob/main/lib/core/and.ts#L13)
+Defined in: [core/and.ts:18](https://github.com/ok-98/boolchain.js/blob/main/lib/core/and.ts#L18)
 
-Combines multiple functions or boolean values into a single function that returns true
-if all functions return true or all boolean values are true.
+Combines predicates or boolean values into a predicate that returns true
+if every input is truthy. Stops at the first falsy input.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainType`\<`any`\>
+`A` *extends* `unknown`[]
 
-The type of the functions being combined.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[`boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, `boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, ...(boolean \| BoolchainType\<A\>)\[\]\]
 
-The functions or boolean values to combine.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainType`](#boolchaintype)\<`A`\>
 
-- A function that returns true if all functions return true or all boolean values are true.
+A predicate with the same parameters as the inputs.
 
 ***
 
 ### andAsync()
 
-> **andAsync**\<`T`\>(...`funcs`): `T`
+> **andAsync**\<`A`\>(...`inputs`): [`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-Defined in: [and.ts:40](https://github.com/ok-98/boolchain.js/blob/main/lib/core/and.ts#L40)
+Defined in: [core/and.ts:34](https://github.com/ok-98/boolchain.js/blob/main/lib/core/and.ts#L34)
 
-Combines multiple asynchronous functions or boolean values into a single asynchronous function.
-The resulting function returns `true` if all functions return `true` or all boolean values are `true`,
-otherwise it returns `false`.
+Combines sync or async predicates or boolean values into an async predicate
+that resolves to true if every input is truthy. Awaits inputs in order and
+stops at the first falsy one.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainAsyncType`\<`T`\>
+`A` *extends* `unknown`[]
 
-The type of the asynchronous functions.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[[`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, [`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, `...BoolchainAsyncInput<A>[]`\]
 
-An array of asynchronous functions or boolean values.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-An asynchronous function that combines the provided functions or boolean values.
+An async predicate with the same parameters as the inputs.
 
 ***
 
 ### boolchain()
 
-> **boolchain**(`value?`): `ChainOfBool`
+> **boolchain**(`value?`): [`ChainOfBool`](#chainofbool)
 
-Defined in: [chain.ts:74](https://github.com/ok-98/boolchain.js/blob/main/lib/core/chain.ts#L74)
+Defined in: [core/chain.ts:31](https://github.com/ok-98/boolchain.js/blob/main/lib/core/chain.ts#L31)
 
 Creates a chain object that allows chaining boolean operations.
 
@@ -89,13 +312,14 @@ Creates a chain object that allows chaining boolean operations.
 
 ##### value?
 
-`ChainOfBoolInputValue`
+[`ChainOfBoolInputValue`](#chainofboolinputvalue)
 
-The initial value for the chain.
+The initial value for the chain. Without one the chain is empty:
+               `get()` returns `false`, and the first `and`/`or` value alone decides the result.
 
 #### Returns
 
-`ChainOfBool`
+[`ChainOfBool`](#chainofbool)
 
 A chain object with methods for performing boolean operations.
 
@@ -103,261 +327,268 @@ A chain object with methods for performing boolean operations.
 
 ### nand()
 
-> **nand**\<`T`\>(...`funcs`): `T`
+> **nand**\<`A`\>(...`inputs`): [`BoolchainType`](#boolchaintype)\<`A`\>
 
-Defined in: [nand.ts:13](https://github.com/ok-98/boolchain.js/blob/main/lib/core/nand.ts#L13)
+Defined in: [core/nand.ts:18](https://github.com/ok-98/boolchain.js/blob/main/lib/core/nand.ts#L18)
 
-Applies the NAND (Not AND) operation to the provided functions.
+Combines predicates or boolean values into a predicate that returns false
+only if every input is truthy (NOT AND).
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainType`\<`T`\>
+`A` *extends* `unknown`[]
 
-A type that extends `BoolchainType<T>`.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[`boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, `boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, ...(boolean \| BoolchainType\<A\>)\[\]\]
 
-An array of at least two functions or values of type `T` or unknown.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainType`](#boolchaintype)\<`A`\>
 
-- The result of the NAND operation, cast to type `T`.
+A predicate with the same parameters as the inputs.
 
 ***
 
 ### nandAsync()
 
-> **nandAsync**\<`T`\>(...`funcs`): `T`
+> **nandAsync**\<`A`\>(...`inputs`): [`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-Defined in: [nand.ts:24](https://github.com/ok-98/boolchain.js/blob/main/lib/core/nand.ts#L24)
+Defined in: [core/nand.ts:30](https://github.com/ok-98/boolchain.js/blob/main/lib/core/nand.ts#L30)
 
-Asynchronously performs a NAND operation on the provided functions.
+Combines sync or async predicates or boolean values into an async predicate
+that resolves to false only if every input is truthy (NOT AND).
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainAsyncType`\<`T`\>
+`A` *extends* `unknown`[]
 
-A type that extends `BoolchainAsyncType<T>`.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[[`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, [`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, `...BoolchainAsyncInput<A>[]`\]
 
-An array containing at least two functions or unknown values.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-- The result of the NAND operation, cast to type `T`.
+An async predicate with the same parameters as the inputs.
 
 ***
 
 ### not()
 
-> **not**\<`T`\>(`func`): `T`
+> **not**\<`A`\>(`input`): [`BoolchainType`](#boolchaintype)\<`A`\>
 
-Defined in: [not.ts:12](https://github.com/ok-98/boolchain.js/blob/main/lib/core/not.ts#L12)
+Defined in: [core/not.ts:16](https://github.com/ok-98/boolchain.js/blob/main/lib/core/not.ts#L16)
 
-Returns a new function that negates the result of the provided function.
+Negates a predicate or boolean value.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainType`\<`T`\>
+`A` *extends* `unknown`[]
 
-The type of the provided function.
+The parameter types of the predicate.
 
 #### Parameters
 
-##### func
+##### input
 
-`unknown`
+`boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>
 
-The function to negate.
+A predicate or boolean value.
 
 #### Returns
 
-`T`
+[`BoolchainType`](#boolchaintype)\<`A`\>
 
-- A new function that negates the result of the provided function.
+A predicate with the same parameters that returns the negated result.
 
 ***
 
 ### notAsync()
 
-> **notAsync**\<`T`\>(`func`): `T`
+> **notAsync**\<`A`\>(`input`): [`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-Defined in: [not.ts:26](https://github.com/ok-98/boolchain.js/blob/main/lib/core/not.ts#L26)
+Defined in: [core/not.ts:28](https://github.com/ok-98/boolchain.js/blob/main/lib/core/not.ts#L28)
 
-Wraps an asynchronous function and returns a new function that negates the result of the original function.
+Negates a sync or async predicate or boolean value.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainAsyncType`\<`T`\>
+`A` *extends* `unknown`[]
 
-The type of the original function.
+The parameter types of the predicate.
 
 #### Parameters
 
-##### func
+##### input
 
-`unknown`
+[`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>
 
-The original function to be wrapped.
+A predicate or boolean value.
 
 #### Returns
 
-`T`
+[`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-- A new function that negates the result of the original function.
+An async predicate with the same parameters that resolves to the negated result.
 
 ***
 
 ### or()
 
-> **or**\<`T`\>(...`funcs`): `T`
+> **or**\<`A`\>(...`inputs`): [`BoolchainType`](#boolchaintype)\<`A`\>
 
-Defined in: [or.ts:12](https://github.com/ok-98/boolchain.js/blob/main/lib/core/or.ts#L12)
+Defined in: [core/or.ts:18](https://github.com/ok-98/boolchain.js/blob/main/lib/core/or.ts#L18)
 
-Combines multiple functions or boolean values into a single function that returns true if any of the functions return true or any of the boolean values are true.
+Combines predicates or boolean values into a predicate that returns true
+if any input is truthy. Stops at the first truthy input.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainType`\<`T`\>
+`A` *extends* `unknown`[]
 
-The type of the combined function.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[`boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, `boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, ...(boolean \| BoolchainType\<A\>)\[\]\]
 
-The functions or boolean values to be combined.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainType`](#boolchaintype)\<`A`\>
 
-- The combined function.
+A predicate with the same parameters as the inputs.
 
 ***
 
 ### orAsync()
 
-> **orAsync**\<`T`\>(...`funcs`): `T`
+> **orAsync**\<`A`\>(...`inputs`): [`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-Defined in: [or.ts:39](https://github.com/ok-98/boolchain.js/blob/main/lib/core/or.ts#L39)
+Defined in: [core/or.ts:34](https://github.com/ok-98/boolchain.js/blob/main/lib/core/or.ts#L34)
 
-Combines multiple asynchronous functions or boolean values into a single function.
-The resulting function returns `true` if any of the input functions return `true` or any of the input boolean values are `true`.
-Otherwise, it returns `false`.
+Combines sync or async predicates or boolean values into an async predicate
+that resolves to true if any input is truthy. Awaits inputs in order and
+stops at the first truthy one.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainAsyncType`\<`T`\>
+`A` *extends* `unknown`[]
 
-The type of the input functions.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[[`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, [`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, `...BoolchainAsyncInput<A>[]`\]
 
-The input functions or boolean values.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-- The combined function.
+An async predicate with the same parameters as the inputs.
 
 ***
 
 ### xor()
 
-> **xor**\<`T`\>(...`funcs`): `T`
+> **xor**\<`A`\>(...`inputs`): [`BoolchainType`](#boolchaintype)\<`A`\>
 
-Defined in: [xor.ts:16](https://github.com/ok-98/boolchain.js/blob/main/lib/core/xor.ts#L16)
+Defined in: [core/xor.ts:21](https://github.com/ok-98/boolchain.js/blob/main/lib/core/xor.ts#L21)
 
-Performs an exclusive OR (XOR) operation on the provided functions.
-Returns a new function that returns true if an odd number of the provided functions return true,
-and false otherwise.
+Combines predicates or boolean values into a predicate that returns true
+if an odd number of inputs are truthy (exclusive OR). With two inputs that
+means exactly one; in general it equals `a ^ b ^ c ...`, so nesting
+`xor(a, xor(b, c))` gives the same result as `xor(a, b, c)`.
+Every input is evaluated exactly once.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainType`\<`T`\>
+`A` *extends* `unknown`[]
 
-The type of the functions.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[`boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, `boolean` \| [`BoolchainType`](#boolchaintype)\<`A`\>, ...(boolean \| BoolchainType\<A\>)\[\]\]
 
-The functions to perform the XOR operation on.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainType`](#boolchaintype)\<`A`\>
 
-- A new function that performs the XOR operation.
+A predicate with the same parameters as the inputs.
 
 ***
 
 ### xorAsync()
 
-> **xorAsync**\<`T`\>(...`funcs`): `T`
+> **xorAsync**\<`A`\>(...`inputs`): [`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-Defined in: [xor.ts:27](https://github.com/ok-98/boolchain.js/blob/main/lib/core/xor.ts#L27)
+Defined in: [core/xor.ts:40](https://github.com/ok-98/boolchain.js/blob/main/lib/core/xor.ts#L40)
 
-Performs an exclusive OR (XOR) operation on the results of multiple asynchronous functions.
+Combines sync or async predicates or boolean values into an async predicate
+that resolves to true if an odd number of inputs are truthy (exclusive OR).
+Awaits inputs in order; every input is evaluated exactly once.
 
 #### Type Parameters
 
-##### T
+##### A
 
-`T` *extends* `BoolchainAsyncType`\<`T`\>
+`A` *extends* `unknown`[]
 
-The type of the asynchronous function.
+The parameter types of the predicates.
 
 #### Parameters
 
-##### funcs
+##### inputs
 
-...\[`unknown`, `unknown`, `...unknown[]`\]
+...\[[`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, [`BoolchainAsyncInput`](#boolchainasyncinput)\<`A`\>, `...BoolchainAsyncInput<A>[]`\]
 
-An array of asynchronous functions.
+At least two predicates or boolean values.
 
 #### Returns
 
-`T`
+[`BoolchainAsyncType`](#boolchainasynctype)\<`A`\>
 
-A new asynchronous function that performs the XOR operation on the results of the input functions.
+An async predicate with the same parameters as the inputs.
 
 ## References
 

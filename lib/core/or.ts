@@ -1,55 +1,44 @@
-import type { ArrayWithAtLeast2, ParamArgs } from 'only-types';
-import { BoolchainAsyncType, BoolchainType } from '../types/index.js';
-import { isFunction } from '../util/is-function.js';
+import type { ArrayWithAtLeast2 } from 'only-types';
+import type {
+  BoolchainAsyncInput,
+  BoolchainAsyncType,
+  BoolchainType,
+} from '../types/index.ts';
+import { evaluate } from './utils.ts';
 
 /**
- * Combines multiple functions or boolean values into a single function that returns true if any of the functions return true or any of the boolean values are true.
+ * Combines predicates or boolean values into a predicate that returns true
+ * if any input is truthy. Stops at the first truthy input.
  *
- * @template T - The type of the combined function.
- * @param {...ArrayWithAtLeast2<T | unknown>} funcs - The functions or boolean values to be combined.
- * @returns {T} - The combined function.
+ * @template A - The parameter types of the predicates.
+ * @param inputs - At least two predicates or boolean values.
+ * @returns A predicate with the same parameters as the inputs.
  */
-export const or = <T extends BoolchainType<T>>(
-  ...funcs: ArrayWithAtLeast2<T | unknown>
-): T =>
-  ((...args: ParamArgs<T>[]) => {
-    for (const funcOrBool of funcs) {
-      if (isFunction(funcOrBool)) {
-        if ((funcOrBool as T)(...args)) {
-          return true;
-        }
-      } else {
-        if (funcOrBool) {
-          return true;
-        }
+export const or =
+  <A extends unknown[]>(
+    ...inputs: ArrayWithAtLeast2<BoolchainType<A> | boolean>
+  ): BoolchainType<A> =>
+  (...args) =>
+    inputs.some((input) => evaluate(input, args));
+
+/**
+ * Combines sync or async predicates or boolean values into an async predicate
+ * that resolves to true if any input is truthy. Awaits inputs in order and
+ * stops at the first truthy one.
+ *
+ * @template A - The parameter types of the predicates.
+ * @param inputs - At least two predicates or boolean values.
+ * @returns An async predicate with the same parameters as the inputs.
+ */
+export const orAsync =
+  <A extends unknown[]>(
+    ...inputs: ArrayWithAtLeast2<BoolchainAsyncInput<A>>
+  ): BoolchainAsyncType<A> =>
+  async (...args) => {
+    for (const input of inputs) {
+      if (await evaluate(input, args)) {
+        return true;
       }
     }
     return false;
-  }) as T;
-
-/**
- * Combines multiple asynchronous functions or boolean values into a single function.
- * The resulting function returns `true` if any of the input functions return `true` or any of the input boolean values are `true`.
- * Otherwise, it returns `false`.
- *
- * @template T - The type of the input functions.
- * @param {...ArrayWithAtLeast2<T | unknown>} funcs - The input functions or boolean values.
- * @returns {T} - The combined function.
- */
-export const orAsync = <T extends BoolchainAsyncType<T>>(
-  ...funcs: ArrayWithAtLeast2<T | unknown>
-): T =>
-  (async (...args: ParamArgs<T>[]) => {
-    for (const funcOrBool of funcs) {
-      if (isFunction(funcOrBool)) {
-        if (await (funcOrBool as T)(...args)) {
-          return true;
-        }
-      } else {
-        if (funcOrBool) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }) as T;
+  };

@@ -13,11 +13,10 @@ export default defineConfig({
     },
     emptyOutDir: false,
     rollupOptions: {
-      external: ['only-utils', 'only-types', 'better-optional'],
+      external: ['only-types', 'better-optional'],
 
       output: {
         globals: {
-          'only-utils': 'onlyUtils',
           'better-optional': 'betterOptional',
         },
         exports: 'named',

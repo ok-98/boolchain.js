@@ -8,7 +8,32 @@
 
 ---
 
-WORK IN PROGRESS
+## Usage
+
+```ts
+import { and, chain, not, or, xor } from 'boolchain';
+
+const isEven = (n: number) => n % 2 === 0;
+const isPositive = (n: number) => n > 0;
+
+// Operators combine predicates (or plain booleans) into a new predicate
+// with the same parameters.
+const isPositiveEven = and(isEven, isPositive);
+isPositiveEven(4); // true
+not(isEven)(3); // true
+or(isEven, isPositive)(-3); // false
+xor(true, true, true)(); // true: an odd number of inputs are true
+
+// chain evaluates values left to right; functions run only when needed.
+chain(isPositiveEven(4))
+  .and(() => isEven(7))
+  .or(true)
+  .get(); // true
+```
+
+Every operator has an async variant (`andAsync`, `orAsync`, `notAsync`, `nandAsync`, `xorAsync`) that accepts sync or async predicates and returns a `Promise<boolean>`.
+
+`boolchain/nodeps` is the same API without bundled dependencies: install `better-optional` yourself.
 
 ## Install
 

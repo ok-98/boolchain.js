@@ -21,11 +21,11 @@ pnpm cs                                    # add a changeset (pnpm cs:version bu
 
 ## Architecture
 
-- `lib/boolchain.ts` — entry. Re-exports `lib/core/index.ts` as named exports and as a default namespace object.
-- `lib/core/` — one file per operator (`and`, `or`, `not`, `nand`, `xor`), each with sync + `*Async` variant. Operators take functions **or** plain values (≥2 via `ArrayWithAtLeast2`) and return a combined predicate with the same signature; non-function values are judged by truthiness. `nand`/`xor` are composed from `and`/`or`/`not`.
-- `lib/core/chain.ts` — fluent `chain(value).and(..).or(..).get()` API on `better-optional`'s `Optional`. Empty chain: `.and` seeds `true`, `.or` seeds `false`, `.get()` defaults `false`. Exported as both `chain` and `boolchain`.
-- `lib/types/` — public types. Helper types come from `only-types`; runtime helpers from `only-utils` and `better-optional`. All are sibling packages by the same author, and `only-utils` itself depends on `boolchain`. None is a `dependency`: the main build bundles them, so they are devDependencies + peers (types and `./nodeps`). `only-utils` is an optional peer since only `./nodeps` imports it.
-- Tests: all in `lib/core/boolchain.test.ts`. vitest only covers TS source; `tooling/smoke-dist.mjs` imports + requires every `exports` entry of the built package, so dist-only breakage shows up in `pnpm build`.
+- `lib/boolchain.ts` — entry. Re-exports `lib/core/index.ts` as named exports and as a default namespace object, plus the public types from `lib/types/`.
+- `lib/core/` — one file per operator (`and`, `or`, `not`, `nand`, `xor`), each with sync + `*Async` variant. Operators take predicates **or** booleans (≥2 via `ArrayWithAtLeast2`) and return a predicate with the same parameters: the type parameter `A` is the parameter tuple, inferred from the inputs, so mismatched predicates fail to compile. All inputs go through `evaluate` (`core/utils.ts`) and are judged by truthiness. `xor` is parity (odd number true, like `a ^ b ^ c`), not "exactly one"; each input is evaluated once. Async variants also accept sync predicates and await inputs in order.
+- `lib/core/chain.ts` — fluent `chain(value).and(..).or(..).get()` API on `better-optional`'s `Optional`. Immutable: every call returns a new chain. Empty chain: `.and` seeds `true`, `.or` seeds `false`, `.get()` defaults `false`, `.map()` returns `undefined`. Exported as both `chain` and `boolchain`.
+- Dependencies: `better-optional` (runtime) and `only-types` (types only), sibling packages by the same author. Neither is a `dependency`: the main build bundles `better-optional`, so both are devDependencies + peers (the `.d.ts` files import their types; `./nodeps` imports `better-optional`).
+- Tests: all in `lib/core/boolchain.test.ts`, including type-level checks (`expectTypeOf`, `@ts-expect-error`) that only `tsc` in `pnpm build` verifies. vitest only covers TS source; `tooling/smoke-dist.mjs` imports + requires every `exports` entry of the built package, so dist-only breakage shows up in `pnpm build`.
 
 TypeScript 7 (`tsc` is native, no JS compiler API). Tools that need the JS API get TypeScript 6: `vite-plugin-dts` finds the `@typescript/typescript6` devDependency itself; typedoc gets it via the `readPackage` hook in `.pnpmfile.cjs`. Don't remove either. `tsconfig.json` sets `types: ["node"]` (TS 6+ no longer loads `@types/*` by default).
 
@@ -34,7 +34,7 @@ TypeScript 7 (`tsc` is native, no JS compiler API). Tools that need the JS API g
 Two vite configs, two flavors in `dist/`:
 
 - `vite.config.ts` → `boolchain.js` (ES) + `boolchain.umd.cjs` + bundled `.d.ts`. Package export `.`.
-- `vite-no-deps.config.ts` → `boolchain.nodeps.*` with `only-utils`, `only-types`, `better-optional` external (`emptyOutDir: false`, so it must run after the main build). Package export `./nodeps`.
+- `vite-no-deps.config.ts` → `boolchain.nodeps.*` with `only-types`, `better-optional` external (`emptyOutDir: false`, so it must run after the main build). Package export `./nodeps`.
 
 UMD files must stay `.cjs`: the package is `"type": "module"`, so a `.js` UMD loads as ESM and `require()` returns `{}`.
 
