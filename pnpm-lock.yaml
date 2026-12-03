@@ -9,13 +9,6 @@ pnpmfileChecksum: sha256-w/h9PtoiwvWd4a/dWw8+FvQO86YbzOReJ1sh7jgBRxk=
 importers:
 
   .:
-    dependencies:
-      better-optional:
-        specifier: ^1.2.2
-        version: 1.2.2
-      only-utils:
-        specifier: ^2.0.0
-        version: 2.0.0(better-optional@1.2.2)(boolchain@0.3.3)(only-sort@1.1.0(only-types@2.0.0(http-code-util@0.2.3)))(only-types@2.0.0(http-code-util@0.2.3))
     devDependencies:
       '@changesets/cli':
         specifier: ^3.1.0
@@ -32,12 +25,18 @@ importers:
       agadoo:
         specifier: ^3.0.0
         version: 3.0.0
+      better-optional:
+        specifier: ^1.2.2
+        version: 1.2.2
       husky:
         specifier: ^9.1.7
         version: 9.1.7
       only-types:
         specifier: ^2.0.0
         version: 2.0.0(http-code-util@0.2.3)
+      only-utils:
+        specifier: ^2.0.0
+        version: 2.0.0(better-optional@1.2.2)(boolchain@0.3.3)(only-sort@1.1.0(only-types@2.0.0(http-code-util@0.2.3)))(only-types@2.0.0(http-code-util@0.2.3))
       oxlint:
         specifier: ^1.96.0
         version: 1.96.0

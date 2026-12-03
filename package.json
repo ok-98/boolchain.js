@@ -66,14 +66,15 @@
   "engines": {
     "node": ">=20"
   },
-  "dependencies": {
-    "better-optional": "^1.2.2",
-    "only-utils": "^2.0.0"
-  },
   "peerDependencies": {
     "better-optional": ">=1.2.2",
     "only-types": ">=2.0.0",
     "only-utils": ">=2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "only-utils": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
@@ -81,8 +82,10 @@
     "@typescript/typescript6": "6.0.2",
     "@vitest/coverage-v8": "^5.1.2",
     "agadoo": "^3.0.0",
+    "better-optional": "^1.2.2",
     "husky": "^9.1.7",
     "only-types": "^2.0.0",
+    "only-utils": "^2.0.0",
     "oxlint": "^1.96.0",
     "prettier": "^3.10.2",
     "pretty-quick": "^4.2.2",
@@ -92,11 +95,5 @@
     "vite": "^8.4.1",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2"
-  },
-  "overrides": {
-    "only-utils": {
-      "boolchain": "*",
-      "better-optional": "*"
-    }
   }
 }
