@@ -19,7 +19,7 @@ export const or = <T extends BoolchainType<T>>(
           return true;
         }
       } else {
-        if (!!funcOrBool) {
+        if (funcOrBool) {
           return true;
         }
       }
