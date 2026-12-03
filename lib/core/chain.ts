@@ -20,10 +20,12 @@ type _InputValue = ChainOfBoolInputValue | OptionalValue<boolean>;
  *          or an empty optional if the input value is undefined.
  */
 const inputValueToOptional = (value?: _InputValue): OptionalValue<boolean> =>
-  transformIfDefined<_InputValue, boolean>(value, (v: _InputValue) =>
-    or(isBoolean, isFunction)(v)
-      ? Optional.of(booleanOrFunctionToBoolean(v as ChainOfBoolInputValue))
-      : (value as unknown as OptionalValue<boolean>),
+  transformIfDefined<_InputValue, OptionalValue<boolean>>(
+    value,
+    (v: _InputValue) =>
+      or(isBoolean, isFunction)(v)
+        ? Optional.of(booleanOrFunctionToBoolean(v as ChainOfBoolInputValue))
+        : (value as unknown as OptionalValue<boolean>),
   ) ?? (Optional.empty() as OptionalValue<boolean>);
 
 /**

@@ -28,7 +28,7 @@ export const notAsync = <T extends BoolchainAsyncType<T>>(
 ): T =>
   (async (...args: ParamArgs<T>[]) => {
     if (isFunction(func)) {
-      return await !func(...args);
+      return !(await func(...args));
     }
     return !func;
   }) as T;

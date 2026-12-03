@@ -9,7 +9,7 @@ export default defineConfig({
       entry: [resolve(__dirname, 'lib/boolchain.ts')],
       name,
       fileName: (format) =>
-        format === 'es' ? `${name}.nodeps.js` : `${name}.nodeps.${format}.js`,
+        format === 'es' ? `${name}.nodeps.js` : `${name}.nodeps.${format}.cjs`,
     },
     emptyOutDir: false,
     rollupOptions: {

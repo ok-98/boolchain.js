@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { and } from './and.js';
-import { not } from './not.js';
+import { nandAsync } from './nand.js';
+import { not, notAsync } from './not.js';
 import { or } from './or.js';
-import { xor } from './xor.js';
+import { xor, xorAsync } from './xor.js';
 
 describe('function-utils', () => {
   describe('not', () => {
@@ -121,6 +122,27 @@ describe('function-utils', () => {
       const isEvenXorPositive = xor(isEven, isPositive);
       expect(isEvenXorPositive(4)).toBe(false);
       expect(isEvenXorPositive(-3)).toBe(false);
+    });
+  });
+
+  describe('async', () => {
+    const isEven = async (num: number) => num % 2 === 0;
+    const isPositive = async (num: number) => num > 0;
+
+    it('notAsync negates the awaited result', async () => {
+      expect(await notAsync(isEven)(3)).toBe(true);
+      expect(await notAsync(isEven)(4)).toBe(false);
+    });
+
+    it('nandAsync is false only when all are true', async () => {
+      expect(await nandAsync(isEven, isPositive)(4)).toBe(false);
+      expect(await nandAsync(isEven, isPositive)(3)).toBe(true);
+    });
+
+    it('xorAsync is true when exactly one is true', async () => {
+      expect(await xorAsync(isEven, isPositive)(3)).toBe(true);
+      expect(await xorAsync(isEven, isPositive)(4)).toBe(false);
+      expect(await xorAsync(isEven, isPositive)(-3)).toBe(false);
     });
   });
 });
