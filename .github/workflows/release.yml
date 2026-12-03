@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  release:
+    types: [published]
+
+jobs:
+  # Keeps the "Version Packages" PR up to date from pending changesets. Does not publish.
+  version:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: version-${{ github.ref }}
+
+    permissions:
+      contents: write # push the changeset-release branch
+      pull-requests: write # open the "Version Packages" PR
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        id: changesets
+        with:
+          version-script: pnpm cs:version
+
+      # No pending changesets = the Version Packages PR was merged: tag the new version
+      # so a GitHub release can be created from it.
+      - name: Tag version
+        if: steps.changesets.outputs.has-changesets == 'false'
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            git tag "$tag"
+            git push origin "$tag"
+          fi
+
+  # Publishes to npm when a GitHub release is published. Tag must be v<package.json version>.
+  publish:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC) + provenance
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # bundles npm 11 (trusted publishing needs >= 11.5.1)
+          cache: pnpm
+
+      - name: Check tag matches package.json version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$expected" ]; then
+            echo "::error::Release tag $TAG does not match package.json version ($expected)"
+            exit 1
+          fi
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      # Prereleases go to the "next" dist-tag so they don't become "latest".
+      - run: npm publish ${{ github.event.release.prerelease && '--tag next' || '' }}
