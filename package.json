@@ -77,20 +77,21 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
-    "@types/node": "^22.13.1",
-    "@vitest/coverage-v8": "^3.0.5",
+    "@types/node": "^26.6.11",
+    "@typescript/typescript6": "6.0.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "agadoo": "^3.0.0",
     "husky": "^9.1.7",
     "only-types": "^2.0.0",
     "oxlint": "^1.96.0",
-    "prettier": "^3.4.2",
-    "pretty-quick": "^4.0.0",
+    "prettier": "^3.10.2",
+    "pretty-quick": "^4.2.2",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typescript": "^5.7.3",
-    "vite": "^6.1.0",
-    "vite-plugin-dts": "^4.5.0",
-    "vitest": "^3.0.5"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "only-utils": {

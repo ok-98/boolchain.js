@@ -13,7 +13,7 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: [resolve(__dirname, 'lib/boolchain.ts')],
+      entry: [resolve(import.meta.dirname, 'lib/boolchain.ts')],
       name,
       fileName: (format) =>
         format === 'es' ? `${name}.js` : `${name}.${format}.cjs`,
