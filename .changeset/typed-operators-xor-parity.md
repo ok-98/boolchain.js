@@ -1,5 +1,5 @@
 ---
-'boolchain': minor
+'boolchain': major
 ---
 
 **Breaking:**
